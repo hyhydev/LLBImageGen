@@ -1,48 +1,74 @@
-# Lethal League Blaze tierlist image generator
+# Lethal League Blaze tier list image generator
+
+Makes a picture for each player: their main character in their chosen skin,
+with their tag written across the bottom. Upload the pictures to TierMaker to
+make a community tier list.
+
+Thanks biscuit for making the character pictures!
+
+## Setup
+
+You need Python and the Pillow library:
 
 ```
 pip install Pillow
+```
+
+## Making the pictures
+
+From the repo folder, run:
+
+```
 python src/main.py
 ```
 
-This draws an image for every player in `src/players.csv` into `output/`, and
-packs them into `output/tiermaker.zip` to upload to TierMaker. The output
-folder is emptied first, so players taken off the list don't linger.
+The pictures appear in the `output` folder. There's also a
+`tiermaker.zip` in there with all of them, ready to upload to TierMaker.
 
-## Updating the list from the Google Form
+## Adding new players from the Google Form
 
-Download the form responses as CSV (or copy them from the sheet into a `.tsv`
-file) and run:
+1. In the form's responses sheet, choose **File → Download → Comma-separated
+   values (.csv)**.
+2. Run the script with that file:
 
-```
-python src/main.py --form responses.csv
-```
+   ```
+   python src/main.py --form "path/to/the/downloaded/file.csv"
+   ```
 
-This rebuilds `src/players.csv` from the form, prints who was added, removed or
-changed, then draws the images. How answers are read:
+3. Read what it prints. It lists who was added, removed or changed, and warns
+   about anything it couldn't handle.
 
-- `Doombox - 3 Sweet Tooth` becomes `doombox,3`; `Random` becomes `random,0`.
-- Tags are trimmed. A later response replaces an earlier one with the same tag
-  (ignoring case) and character, so a player can change skin. Picking a
-  different character adds a second image.
+The player list lives in `src/players.csv`, one player per line:
+`tag,character,skin number`. The form option builds this for you, but you can
+also edit it by hand.
 
-Fixes that the form can't express go in `src/overrides.csv`, keyed by the tag
-exactly as it was typed in the form. Blank fields keep the form's value; a tag
-of `-` drops that response.
+If someone answers the form more than once, their newest answer counts. If
+they pick a different character the second time, they get a picture for
+each.
+
+## Fixing form answers
+
+Sometimes an answer needs fixing: a typo in a tag, a note typed into the tag
+box, or someone who shouldn't be on the list. Add a line to
+`src/overrides.csv` with the tag exactly as it was typed in the form, then
+what it should be instead. Leave a column empty to keep what they answered.
 
 ```
 form_tag,tag,character,skin
 juni (i want to get on there as jet),juni,,
+Dr. P (lingo),plingo,,
+SomeoneToLeaveOut,-,,
 ```
 
-## Warnings
+A tag of `-` leaves that answer out of the list.
 
-The script warns rather than failing silently when:
+## Warnings you might see
 
-- a skin has no image (there are no skin 8 / Noise Clone images): skin 0 is
-  used instead
-- a name has characters the font can't draw, such as emoji: they are left out
-- the same player and character are listed twice: the later line wins
-- an override matches no form response
-
-Thanks biscuit for generating the character assets!
+- **No image for a skin.** There are no pictures for skin 8 (Noise Clone)
+  yet, so those players get the default skin instead.
+- **The font can't draw some characters.** Emoji and some other characters
+  aren't in the font, so they're left out of the name.
+- **A player is listed twice.** The same tag and character appear twice in
+  `players.csv`; the later line is used.
+- **An override matched nobody.** A line in `overrides.csv` doesn't match any
+  tag in the form, usually because of a typo.
