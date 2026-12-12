@@ -43,18 +43,28 @@ with open('players.csv', newline='') as players:
     # Draw the text on the image
     draw = ImageDraw.Draw(character)
 
-    while (width := font.getlength(f'{name}')) > 400:
+    # The font's own space is too narrow to see, so draw each word
+    # separately with a wider gap between them
+    words = name.split()
+
+    def text_width(font, fontsize):
+      return sum(font.getlength(w) for w in words) + fontsize * 0.25 * (len(words) - 1)
+
+    while (width := text_width(font, fontsize)) > 400:
       fontsize -= 1
       font = ImageFont.truetype("assets/warownia-black-narrow.ttf", fontsize)
 
-    text_bbox = draw.textbbox((0, 0), f'{name}', font=font)
+    text_bbox = draw.textbbox((0, 0), ''.join(words), font=font)
     text_height = text_bbox[3] - text_bbox[1]
 
     xoffset = (400 - width) // 2
     yoffset = 300 + (40 - text_height) // 2
 
-    draw.text((xoffset+6, yoffset+6), f'{name}', (0, 0, 0), font=font)
-    draw.text((xoffset, yoffset), f'{name}', (255, 255, 255), font=font)
+    x = xoffset
+    for word in words:
+      draw.text((x+6, yoffset+6), word, (0, 0, 0), font=font)
+      draw.text((x, yoffset), word, (255, 255, 255), font=font)
+      x += font.getlength(word) + fontsize * 0.25
     
     # Save the modified image
     character.save(f'../output/{character_name}_{name}.png')
